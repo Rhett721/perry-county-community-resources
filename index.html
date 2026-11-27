@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perry County Community Resources</title>
+<meta name="description" content="Food, clothing, and local services in and around Perryville, Arkansas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --surface: #ffffff;
+    --ink: #1c2530;
+    --muted: #5a6572;
+    --line: #ddd8cf;
+    --focus: #0b3fd1;
+    --head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12171d; --surface: #1c242d; --ink: #eef2f6; --muted: #a3afbb;
+      --line: #2e3945; --focus: #8fb0ff; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.55 var(--body); -webkit-text-size-adjust: 100%; }
+  a { color: inherit; }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.1rem; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Home ---------- */
+  .hero { padding: 2.4rem 0 1.2rem; }
+  .hero h1 { font: 800 clamp(2.1rem, 8vw, 3.6rem)/1 var(--head); letter-spacing: -0.02em; margin: 0 0 .7rem; max-width: 14ch; }
+  .hero p { margin: 0; color: var(--muted); font-size: 1.15rem; max-width: 40ch; }
+
+  .find { margin: 1.5rem 0 .6rem; font: 700 1.2rem var(--head); }
+  .tiles { display: grid; gap: .9rem; grid-template-columns: 1fr; }
+  @media (min-width: 46rem) { .tiles { grid-template-columns: repeat(3, 1fr); gap: 1.1rem; } }
+
+  .tile {
+    --c: #888; --c-soft: #eee;
+    display: flex; align-items: center; gap: 1rem; text-align: left; cursor: pointer;
+    width: 100%; padding: 1.1rem 1.2rem; min-height: 6.2rem;
+    background: var(--c); color: #fff; border: 0; border-radius: 20px;
+    text-decoration: none; box-shadow: 0 3px 0 rgba(0,0,0,.18);
+  }
+  .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+  .tile .ico { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 1.9rem; }
+  .tile .t { display: block; font: 800 1.5rem/1.1 var(--head); }
+  .tile .s { display: block; font-size: .98rem; opacity: .95; margin-top: .2rem; }
+  .tile .go { margin-left: auto; font-size: 1.6rem; flex: none; }
+  @media (min-width: 46rem) {
+    .tile { flex-direction: column; align-items: flex-start; min-height: 13rem; gap: .8rem; }
+    .tile .go { margin-left: 0; margin-top: auto; }
+  }
+
+  .search-box { margin: 1.8rem 0 .4rem; }
+  .search-box label { display: block; font: 700 1.05rem var(--head); margin-bottom: .45rem; }
+  .search { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: .8rem 1rem; min-height: 3.2rem; }
+  .search::placeholder { color: var(--muted); }
+  .count { margin: 1rem 0 .7rem; color: var(--muted); }
+
+  /* ---------- Category view ---------- */
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: .7rem 0; }
+  .bar .wrap { display: flex; gap: .6rem; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .bar .wrap::-webkit-scrollbar { display: none; }
+  .back { flex: none; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.8rem; padding: .4rem 1rem; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .pill { flex: none; display: inline-flex; align-items: center; min-height: 2.8rem; padding: .4rem 1rem; border-radius: 999px; font-weight: 600; text-decoration: none; color: var(--ink); background: transparent; border: 2px solid var(--line); }
+  .pill[aria-current="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+
+  .cat-head { padding: 1.6rem 0 .4rem; display: flex; gap: .9rem; align-items: center; }
+  .cat-head .ico { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--c); display: grid; place-items: center; font-size: 1.9rem; }
+  .cat-head h1 { font: 800 clamp(1.8rem, 6vw, 2.6rem)/1.05 var(--head); letter-spacing: -0.015em; margin: 0; }
+  .cat-blurb { color: var(--muted); margin: .3rem 0 0; }
+
+  .grid { display: grid; gap: 1rem; grid-template-columns: 1fr; padding: 1rem 0 2.5rem; }
+  @media (min-width: 46rem) { .grid { grid-template-columns: 1fr 1fr; gap: 1.2rem; } }
+
+  .card { --c: #888; background: var(--surface); border: 1px solid var(--line); border-top: 8px solid var(--c); border-radius: 16px; padding: 1.1rem 1.2rem 1.15rem; display: flex; flex-direction: column; gap: .65rem; }
+  .card h2 { font: 700 1.3rem/1.2 var(--head); margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tag { font-size: .82rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); padding: .1rem .6rem; border-radius: 999px; }
+  .card p { margin: 0; }
+  .hours { font-weight: 600; }
+  .extra b { font-weight: 600; }
+  .addr { color: var(--muted); font-size: .98rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .4rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .5rem 1.1rem; border-radius: 12px; font: 600 1rem var(--body); text-decoration: none; background: var(--ink); color: var(--bg); border: 2px solid var(--ink); }
+  .btn.alt { background: transparent; color: var(--ink); }
+
+  .empty { padding: 1.5rem 0 3rem; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 0 2.6rem; color: var(--muted); font-size: .95rem; }
+  footer p { margin: .2rem 0; }
+  .sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home">
+  <header class="hero">
+    <div class="wrap">
+      <h1 id="siteTitle"></h1>
+      <p id="siteSubtitle"></p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="tilesSection">
+      <h2 class="find">What do you need help with?</h2>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="search-box">
+      <label for="search">Or search for something</label>
+      <input id="search" class="search" type="search" placeholder="Name, street, or what you need" autocomplete="off">
+    </div>
+    <p class="count" id="count" hidden aria-live="polite"></p>
+    <div class="grid" id="results"></div>
+  </main>
+</div>
+
+<!-- CATEGORY PAGE -->
+<div id="catPage" hidden>
+  <nav class="bar" aria-label="Categories">
+    <div class="wrap" id="catBar"></div>
+  </nav>
+  <main class="wrap">
+    <div class="cat-head" id="catHead"></div>
+    <div class="grid" id="catGrid"></div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p id="updated"></p>
+    <p id="suggest" hidden></p>
+    <p>Hours can change. Call ahead when you can.</p>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   EDIT YOUR INFORMATION HERE (this block only)
+   ---------------------------------------------------------------------
+   TO ADD A RESOURCE:  copy any block that starts with "{" and ends with
+     "},", paste it under another block, then change the text.
+   TO EDIT:   change the text inside the quotes.
+   TO REMOVE: delete the whole block, from "{" to "},".
+   Keep the quote marks ("") and commas (,) exactly as you see them.
+   If your text contains a double quote, write \" instead.
+
+   Fields (only "name" and "categories" are required):
+     name, categories, address, phone, email, website, hours, details,
+     extras (optional list of { label, text } for extra facts)
+   "categories" must use the ids from CATEGORIES (food, clothing, services).
+   ===================================================================== */
+
+var SITE = {
+  title: "Perry County Community Resources",
+  subtitle: "Food, clothing, and local services in and around Perryville, Arkansas.",
+  lastUpdated: "November 2026",      // change this when you update the page
+  suggestEmail: ""                   // optional: add an email to show a "Suggest a correction" link
+};
+
+var CATEGORIES = [
+  { id: "food",     label: "Food",               icon: "🍎", color: "#c2410c", blurb: "Pantries and emergency food assistance" },
+  { id: "clothing", label: "Clothing",           icon: "🧥", color: "#1d5fa8", blurb: "Clothing closets and thrift shops" },
+  { id: "services", label: "Community services", icon: "🤝", color: "#2f7d4f", blurb: "Library, benefits, veterans, family support" }
+];
+
+var RESOURCES = [
+
+  /* ---------------- FOOD ---------------- */
+  {
+    name: "Mustang Food Pantry",
+    categories: ["food", "clothing"],
+    address: "625 N Cedar St, Perryville, AR 72126",
+    hours: "School hours",
+    details: "Inside the high school library. Food assistance for students and families enrolled in Perryville School District. Clothing closet available to high school students."
+  },
+  {
+    name: "Oppelo Food Pantry",
+    categories: ["food", "clothing"],
+    address: "First Baptist Church, 304 AR-9, Oppelo, AR 72110",
+    hours: "Monday after the 2nd Wednesday of each month, 8:00 AM – 11:00 AM",
+    details: "Monthly drive-through food distribution. Clothing closet open 9:00 AM – 12:00 PM."
+  },
+  {
+    name: "Partners in Progress",
+    categories: ["food", "clothing"],
+    address: "1115 Aplin Ave, Perryville, AR 72126",
+    hours: "Weekdays, 10:00 AM – 12:00 PM",
+    details: "Drive-through distribution of food, clothing, and emergency supplies."
+  },
+  {
+    name: "The Emergency Food Assistance Program (TEFAP)",
+    categories: ["food"],
+    address: "426 N Holden Ave, Morrilton, AR 72110",
+    phone: "501-778-1133",
+    details: "Federal program providing emergency food assistance to low-income households. Call for distribution hours."
+  },
+
+  /* ---------------- CLOTHING ---------------- */
+  {
+    name: "Second Time Around Clothing",
+    categories: ["clothing"],
+    address: "506 Fourche Ave, Perryville, AR 72126",
+    hours: "Tuesday – Saturday, 8:00 AM – 4:00 PM (closed Sunday and Monday)",
+    details: "Community thrift shop with affordable clothing and household items."
+  },
+
+  /* ---------------- COMMUNITY SERVICES ---------------- */
+  {
+    name: "Max Milam Library",
+    categories: ["services"],
+    address: "609 Aplin Ave, Perryville, AR 72126",
+    hours: "Monday – Saturday, 9:00 AM – 6:00 PM (closed Sunday)",
+    details: "More than books: free food items, basic hygiene products, and DVD rentals.",
+    extras: [
+      { label: "Facilities", text: "Kitchenette, study rooms, public computers, charging stations, free Wi-Fi, and mobile hotspots." },
+      { label: "Equipment checkout", text: "Tennis rackets, pickleball paddles, fishing poles, telescopes, bird-watching kits, toolkits, puzzles, and more." }
+    ]
+  },
+  {
+    name: "Perry County Human Services (DHS)",
+    categories: ["services"],
+    address: "213 Houston Ave, Perryville, AR 72126",
+    details: "State benefit programs including SNAP, Medicaid, and family support services."
+  },
+  {
+    name: "Perry County Veterans Services",
+    categories: ["services"],
+    address: "206 W Main St, Suite B, Perryville, AR 72126",
+    details: "Assistance and benefits counseling for military veterans and eligible family members."
+  },
+  {
+    name: "Perry County Day Service Center",
+    categories: ["services"],
+    address: "115 S Pine St, Perryville, AR 72126",
+    details: "Independent living skills, vocational activities, and support for individuals with special needs."
+  },
+  {
+    name: "The Safe Place",
+    categories: ["services"],
+    phone: "501-889-2030",
+    email: "tspperry@windstream.net",
+    hours: "Monday – Friday, 8:00 AM – 5:00 PM",
+    details: "Support for victims of domestic violence: help getting to a safe location, filing Orders of Protection, group meetings, court accompaniment, and connecting to services they may need."
+  }
+
+];
+
+/* =====================================================================
+   END OF EDIT AREA — you shouldn't need to change anything below.
+   ===================================================================== */
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var byId = {};
+  CATEGORIES.forEach(function (c) { byId[c.id] = c; });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function a(cls, href, text, label, external) {
+    var x = el("a", cls, text);
+    x.href = href;
+    if (label) x.setAttribute("aria-label", label);
+    if (external) { x.target = "_blank"; x.rel = "noopener"; }
+    return x;
+  }
+  function inCat(id) {
+    return RESOURCES.filter(function (r) { return (r.categories || []).indexOf(id) !== -1; });
+  }
+
+  /* ----- header/footer text ----- */
+  document.title = SITE.title;
+  $("siteTitle").textContent = SITE.title;
+  $("siteSubtitle").textContent = SITE.subtitle;
+  if (SITE.lastUpdated) $("updated").textContent = "Last updated " + SITE.lastUpdated + ".";
+  if (SITE.suggestEmail) {
+    var sg = a(null, "mailto:" + SITE.suggestEmail + "?subject=" + encodeURIComponent("Community resources update"), "Suggest a correction or a new resource");
+    $("suggest").appendChild(sg);
+    $("suggest").hidden = false;
+  }
+
+  /* ----- home tiles ----- */
+  CATEGORIES.forEach(function (c) {
+    var n = inCat(c.id).length;
+    var t = a("tile", "#" + c.id, null, c.label + ", " + n + (n === 1 ? " place" : " places"));
+    t.style.setProperty("--c", c.color);
+    t.appendChild(el("span", "ico", c.icon));
+    var txt = el("span");
+    txt.appendChild(el("span", "t", c.label));
+    txt.appendChild(el("span", "s", c.blurb));
+    t.appendChild(txt);
+    t.appendChild(el("span", "go", "›"));
+    $("tiles").appendChild(t);
+  });
+
+  /* ----- cards ----- */
+  function card(r, colorCat) {
+    var c = el("article", "card");
+    var main = byId[colorCat] || byId[(r.categories || [])[0]];
+    if (main) c.style.setProperty("--c", main.color);
+    c.appendChild(el("h2", null, r.name));
+
+    var tags = el("div", "tags");
+    (r.categories || []).forEach(function (id) { if (byId[id]) tags.appendChild(el("span", "tag", byId[id].label)); });
+    if (tags.children.length > 1 || !colorCat) c.appendChild(tags);
+
+    if (r.hours) c.appendChild(el("p", "hours", r.hours));
+    if (r.details) c.appendChild(el("p", null, r.details));
+    (r.extras || []).forEach(function (x) {
+      var p = el("p", "extra");
+      p.appendChild(el("b", null, x.label + ": "));
+      p.appendChild(document.createTextNode(x.text));
+      c.appendChild(p);
+    });
+    if (r.address) c.appendChild(el("p", "addr", r.address));
+
+    var act = el("div", "actions");
+    if (r.phone) act.appendChild(a("btn", "tel:" + r.phone.replace(/[^\d+]/g, ""), "Call " + r.phone, "Call " + r.name));
+    if (r.address) act.appendChild(a("btn" + (r.phone ? " alt" : ""), "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.address), "Get directions", "Directions to " + r.name, true));
+    if (r.email) act.appendChild(a("btn alt", "mailto:" + r.email, "Email", "Email " + r.name));
+    if (r.website) act.appendChild(a("btn alt", r.website, "Website", "Website for " + r.name, true));
+    if (act.children.length) c.appendChild(act);
+    return c;
+  }
+
+  /* ----- category page ----- */
+  function showCategory(id) {
+    var c = byId[id];
+    $("home").hidden = true;
+    $("catPage").hidden = false;
+    document.title = c.label + " – " + SITE.title;
+
+    var bar = $("catBar");
+    bar.textContent = "";
+    bar.appendChild(a("back", "#", "‹ All resources"));
+    CATEGORIES.forEach(function (k) {
+      var p = a("pill", "#" + k.id, k.icon + " " + k.label);
+      p.style.setProperty("--c", k.color);
+      if (k.id === id) p.setAttribute("aria-current", "true");
+      bar.appendChild(p);
+    });
+
+    var head = $("catHead");
+    head.textContent = "";
+    head.style.setProperty("--c", c.color);
+    head.appendChild(el("span", "ico", c.icon));
+    var box = el("div");
+    box.appendChild(el("h1", null, c.label));
+    box.appendChild(el("p", "cat-blurb", c.blurb));
+    head.appendChild(box);
+
+    var grid = $("catGrid");
+    grid.textContent = "";
+    var list = inCat(id);
+    if (!list.length) grid.appendChild(el("p", "empty", "Nothing listed here yet."));
+    list.forEach(function (r) { grid.appendChild(card(r, id)); });
+  }
+
+  /* ----- home + search ----- */
+  function showHome() {
+    $("catPage").hidden = true;
+    $("home").hidden = false;
+    document.title = SITE.title;
+    renderSearch();
+  }
+  function haystack(r) {
+    var parts = [r.name, r.address, r.phone, r.email, r.hours, r.details];
+    (r.extras || []).forEach(function (x) { parts.push(x.label, x.text); });
+    (r.categories || []).forEach(function (id) { if (byId[id]) parts.push(byId[id].label); });
+    return parts.filter(Boolean).join(" ").toLowerCase();
+  }
+  function renderSearch() {
+    var q = $("search").value.trim().toLowerCase();
+    var res = $("results");
+    res.textContent = "";
+    $("tilesSection").hidden = !!q;
+    $("count").hidden = !q;
+    if (!q) return;
+    var list = RESOURCES.filter(function (r) { return haystack(r).indexOf(q) !== -1; });
+    $("count").textContent = list.length ? list.length + (list.length === 1 ? " match" : " matches") : "No matches. Try a different word, or clear the search to browse by category.";
+    list.forEach(function (r) { res.appendChild(card(r)); });
+  }
+  $("search").addEventListener("input", renderSearch);
+
+  /* ----- routing (uses the # in the address so the phone's back button works) ----- */
+  function route() {
+    var id = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (byId[id]) showCategory(id); else showHome();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
