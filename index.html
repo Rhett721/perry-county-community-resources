@@ -517,7 +517,7 @@ var RESOURCES = [
     chip.appendChild(el("b", null, d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })));
     chip.appendChild(document.createTextNode(" · " + rel));
     box.appendChild(chip);
-    box.appendChild(el("span", "fine", "Weather can change it."));
+    box.appendChild(el("span", "fine", "This event is subject to change due to inclement weather."));
     return box;
   }
 
