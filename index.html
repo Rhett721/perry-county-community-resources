@@ -551,7 +551,13 @@ var RESOURCES = [
       var ext = /^https?:/.test(l.href);
       act.appendChild(a("btn" + ((r.phone || i > 0) ? " alt" : ""), l.href, l.label, l.label + " (" + r.name + ")", ext));
     });
-    if (r.address) act.appendChild(a("btn" + ((r.phone || (r.links && r.links.length)) ? " alt" : ""), "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.address), "Get directions", "Directions to " + r.name, true));
+    if (r.address) {
+      var isApple = /\b(iPhone|iPad|iPod|Macintosh)\b/i.test(navigator.userAgent);
+      var dirHref = isApple
+        ? ("https://maps.apple.com/?q=" + encodeURIComponent(r.address))
+        : ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.address));
+      act.appendChild(a("btn" + ((r.phone || (r.links && r.links.length)) ? " alt" : ""), dirHref, "Get directions", "Directions to " + r.name, true));
+    }
     if (r.email) act.appendChild(a("btn alt", "mailto:" + r.email, "Email", "Email " + r.name));
     if (r.website) act.appendChild(a("btn alt", r.website, "Website", "Website for " + r.name, true));
     if (act.children.length) c.appendChild(act);
