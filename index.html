@@ -211,6 +211,7 @@
         nextOpen: { nth: 2, day: "Wednesday", followedBy: "Monday" }
         means "the Monday after the 2nd Wednesday of each month".
         nth is 1 to 4. Leave out followedBy if it is simply "the 2nd Monday".
+        For two patterns, use a list: nextOpen: [ { nth: 1, day: "Monday" }, { nth: 3, day: "Monday" } ]
      links (optional extra buttons, each { label, href }). Examples:
         { label: "Text HOME to 741741", href: "sms:741741?&body=HOME" }
         { label: "Chat online", href: "https://example.org" }
@@ -221,7 +222,7 @@ var SITE = {
   title: "Perry County Community Resources",
   subtitle: "Food, clothing, and local services in and around Perryville, Arkansas.",
   eyebrow: "Perryville, Arkansas",     // small label above the title (leave "" to hide)
-  lastUpdated: "November 2026",      // change this when you update the page
+  lastUpdated: "December 2026",      // change this when you update the page
   contactUser: "jamesr72126",        // the part of the email BEFORE the @
   contactDomain: "gmail.com"         // the part AFTER the @  (shown at the bottom for updates)
 };
@@ -252,7 +253,10 @@ var RESOURCES = [
     address: "First Baptist Church, 304 AR-9, Oppelo, AR 72110",
     hours: "Monday after the 2nd Wednesday of each month, 8:00 AM – 11:00 AM",
     nextOpen: { nth: 2, day: "Wednesday", followedBy: "Monday" },
-    details: "Monthly drive-through food distribution."
+    details: "Monthly drive-through food distribution.",
+    extras: [
+      { label: "Bring", text: "Photo ID." }
+    ]
   },
   {
     name: "Partners in Progress",
@@ -260,6 +264,19 @@ var RESOURCES = [
     address: "1115 Aplin Ave, Perryville, AR 72126",
     hours: "Weekdays, 10:00 AM – 12:00 PM",
     details: "Drive-through distribution of food, clothing, and emergency supplies."
+  },
+  {
+    name: "Central Baptist Church Pantry",
+    categories: ["food", "clothing"],
+    address: "3333 Dave Ward Drive, Conway, AR",
+    phone: "501-329-9283",
+    hours: "1st and 3rd Monday of each month, 2:00 PM – 5:00 PM",
+    nextOpen: [ { nth: 1, day: "Monday" }, { nth: 3, day: "Monday" } ],
+    details: "Must be a Faulkner or Perry County resident.",
+    extras: [
+      { label: "Bring", text: "Photo ID and proof of residency." },
+      { label: "Clothing", text: "You can fill one sack with clothes, shoes, toys, and more during pantry hours." }
+    ]
   },
   {
     name: "The Emergency Food Assistance Program (TEFAP)",
@@ -456,7 +473,7 @@ var RESOURCES = [
   }
   function a(cls, href, text, label, external) {
     var x = el("a", cls, text);
-    x.href = /^(https?:|tel:|sms:|mailto:|#)/i.test(String(href)) ? href : "#";
+    x.href = /^(https?:|tel:|sms:|mailto:|geo:|#)/i.test(String(href)) ? href : "#";
     if (label) x.setAttribute("aria-label", label);
     if (external) { x.target = "_blank"; x.rel = "noopener noreferrer"; }
     return x;
@@ -508,7 +525,7 @@ var RESOURCES = [
   }
   function nextBox(rule) {
     var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var d = nextOccurrence(rule, today);
+    var rules = Array.isArray(rule) ? rule : [rule], d = null; rules.forEach(function (r) { var x = nextOccurrence(r, today); if (x && (!d || x < d)) d = x; });
     if (!d) return null;
     var days = Math.round((d - today) / 86400000);
     var rel = days === 0 ? "Today" : days === 1 ? "Tomorrow" : "in " + days + " days";
